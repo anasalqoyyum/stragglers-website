@@ -26,19 +26,31 @@ Everyone plays the same seed in each daily or weekly trial. The campaign works o
 
 ## Run the site
 
-The site uses Astro 7, strict TypeScript and Oxfmt. Use Node.js 22.23.4 or newer and pnpm 10.33.0. The static site needs no game installation or AGS credentials.
+The site uses Astro 7, strict TypeScript, Oxfmt and Oxlint. Use Node.js 22.23.4 or newer and pnpm 10.33.0. The static site needs no game installation or AGS credentials.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Run `pnpm format` to format the source. Use `pnpm format:check` and `pnpm check` to check formatting and types. Run `pnpm build` to generate `dist/`, then `pnpm preview` to inspect the build and `pnpm preview stop` to stop it.
+Run `pnpm format` to format the source. Use `pnpm format:check`, `pnpm lint` and `pnpm check` to check formatting, lint rules and types. Run `pnpm build` to generate `dist/`, then `pnpm preview` to inspect the build and `pnpm preview stop` to stop it.
 
 - `src/pages/index.astro` contains the landing page and controls.
 - `src/` holds the landscape, journey and combat components, shared styles and source art in `src/art/`.
 - `public/` holds fonts, icons, pennons, camp ambience and the share image.
 - `docs/` holds the screenshots above.
+
+## Deploy the site
+
+The site runs on Cloudflare Workers as static files at [stragglers.anasalqoyyum.dev](https://stragglers.anasalqoyyum.dev). `cloudflare.config.ts` sets the Worker name and domain.
+
+GitHub Actions checks every pull request and deploys each push to `main`. The workflow reads the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
+To deploy from your machine, sign in once with `pnpm cf auth login`. Use `pnpm run deploy` because `pnpm deploy` is a built-in pnpm command.
+
+```sh
+pnpm run deploy
+```
 
 ## Credits and licences
 

@@ -6,9 +6,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy": "astro build && cf deploy ./dist",
     "check": "astro check",
     "format": "oxfmt --write .",
-    "format:check": "oxfmt --check ."
+    "format:check": "oxfmt --check .",
+    "lint": "oxlint --deny-warnings"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
@@ -16,7 +18,10 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "cf": "1.4.0",
     "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
     "typescript": "^6.0.3"
-  }
+  },
+  "packageManager": "pnpm@10.33.0"
 }

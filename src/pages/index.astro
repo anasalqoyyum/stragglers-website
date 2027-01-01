@@ -1,0 +1,535 @@
+---
+import { Image, getImage } from "astro:assets";
+import Horizon from "../Horizon.astro";
+import "../style.css";
+import march from "../art/NightMarch.png";
+import marshal from "../art/Marshal.png";
+import Board from "../Board.astro";
+import Journey from "../Journey.astro";
+import wood from "../art/stragglers-carved-final-wood-1440.png";
+import fen from "../art/stragglers-carved-final-fen.png";
+import fort from "../art/stragglers-carved-final-fortress.png";
+import prep from "../art/stragglers-carved-check3-prepare3-1440.png";
+import promotion from "../art/stragglers-carved-check3-promotion.png";
+import tree from "../art/stragglers-carved-check3-skills.png";
+const portraits = import.meta.glob<{ default: ImageMetadata }>("../art/*-strike.png", {
+  eager: true,
+});
+const captains = [
+  [
+    "Vanguard",
+    "Challenge",
+    "Force a nearby enemy to target you. Take the hit for a squad that can't afford to lose another soldier.",
+  ],
+  [
+    "Ranger",
+    "Mark",
+    "Pick an enemy within four tiles. The next strike against it deals three extra damage.",
+  ],
+  [
+    "Lancer",
+    "Charge",
+    "Ride in a straight line. Each tile adds one damage to your charge, up to four.",
+  ],
+  ["Warden", "Rally", "Restore three toughness to each standing soldier in a neighbouring squad."],
+  ["Reaver", "Bloodlust", "Strike for two extra damage per fallen soldier in your squad."],
+  [
+    "Artificer",
+    "Firepot",
+    "Set a tile and its four neighbours alight. Aim for a patch of oil to ignite the whole spill.",
+  ],
+  ["Marshal", "Command", "Give up your action so a neighbouring ally can attack at once."],
+  [
+    "Rogue",
+    "Ambush",
+    "Catch an enemy between you and an ally. Deal three extra damage without taking a counterattack.",
+  ],
+].map(([name, skill, description]) => ({
+  name,
+  skill,
+  description,
+  art: portraits[`../art/${name}-strike.png`].default,
+}));
+const scenes = [
+  {
+    title: "Enemy plans",
+    image: wood,
+    alt: "Red attack paths and damage forecasts across the Dead Wood battlefield",
+    text: "Before you move, each enemy shows its target and damage. Each captain gets a move and an action in either order. Attack first and step away, or move in to flank a target with an ally for two extra damage.",
+  },
+  {
+    title: "Terrain",
+    image: fen,
+    alt: "Squads fighting among pools and raised walkways in the Fen",
+    text: "Shoot from high ground at least two tiles away for two extra damage. Leave marked tiles before rising water cuts them off in the Fen. In the Pass, knock enemies across ice and over cliffs. In the Burnt Town, fire spreads to neighbouring wood each round.",
+  },
+  {
+    title: "Squads",
+    image: prep,
+    alt: "The preparation screen with four captains and a reserve bench",
+    text: "Your soldiers are your deck. They also act as your captain's health. Each of the four slots can add power or reach. Damage hits the front row first. Lose an archer and you can lose your ranged attack. Before battle, swap soldiers between squads or keep up to four on the bench.",
+  },
+  {
+    title: "Promotions",
+    image: promotion,
+    alt: "Promotion choices on the four captains' pennons",
+    text: "After the Fen, choose a promotion for each captain. Will your Vanguard shield nearby allies as a Bulwark or ignore cover as a Breaker? Get the other promotion before the Dead Wood. Relics change the rules too. With Long Reins, a captain can move again after defeating a squad with an attack.",
+  },
+  {
+    title: "Siege",
+    image: fort,
+    alt: "Enemy plans and the marked Hold zone at the Border Fortress",
+    text: "Some battles ask you to rout the enemy. Others ask you to seize ground or hold it. At the Border Fortress, spend an action next to a ballista to capture it before it fires.",
+  },
+  {
+    title: "Skill tree",
+    image: tree,
+    alt: "The campaign skill tree and Ascension rewards",
+    text: "Win or lose, spend Renown between campaigns. Buy 32 skills and unlock ten more with Ascension wins. Refund a skill to try a different company. Each victory at your highest difficulty opens the next Ascension level. All ten stack, starting with higher shop prices.",
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stragglers | Roguelite tactics for PC</title>
+    <meta
+      name="description"
+      content="Lead four captains through occupied country. Recruit soldiers, read enemy plans and bring the remnants of a broken army home."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Stragglers | Roguelite tactics for PC" />
+    <meta
+      property="og:description"
+      content="Lead four captains through occupied country. Recruit soldiers, read enemy plans and bring the remnants of a broken army home."
+    />
+    <meta
+      property="og:image"
+      content={Astro.site ? new URL("/share.jpg", Astro.site).href : "/share.jpg"}
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Four carved Stragglers captains in a mountain forest at dusk"
+    />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href="/Carver.ttf" as="font" type="font/ttf" crossorigin />
+  </head>
+  <body>
+    <a class="skip" href="#company">
+      Skip to the captains
+    </a>
+    <header id="top">
+      <nav>
+        <a class="brand" href="#top">
+          <img class="gold" src="/campfire.png" alt="" width="36" height="36" />
+          Stragglers
+        </a>
+        <div class="links">
+          <a href="#company">Captains</a>
+          <a href="#journey">Journey</a>
+          <a href="#battle">Gameplay</a>
+          <a href="#trials">Trials</a>
+          <a href="#ags">AGS</a>
+        </div>
+        <button id="sound" hidden aria-pressed="false" aria-label="Camp ambience">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M3 9h4l6-5v16l-6-5H3Z" />
+            <path id="mute" d="m17 9 6 6m0-6-6 6" />
+            <path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+          </svg>
+          <span>Sound off</span>
+        </button>
+        <audio loop preload="none" src="/camp.ogg"></audio>
+      </nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="world">
+          <Horizon />
+        </div>
+        <div class="heroInner">
+          <div class="intro">
+            <p class="label">Roguelite tactics for PC</p>
+            <h1>Stragglers</h1>
+            <p>
+              Lead the remnants of a broken army home through five occupied regions. Every soldier
+              you pick up changes how you fight.
+            </p>
+            <a class="cta" href="#company">
+              Meet the captains{" "}
+              <svg
+                width="23"
+                height="23"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.3"
+              >
+                <path d="M12 3v17m-7-7 7 7 7-7" />
+              </svg>
+            </a>
+          </div>
+          <div class="party">
+            {captains.slice(0, 4).map(({ name, art }) => (
+              <Image
+                class={name}
+                src={art}
+                widths={[260, 440, 590]}
+                sizes="(max-width:760px) 45vw, 29vw"
+                loading="eager"
+                alt={name}
+              />
+            ))}
+          </div>
+        </div>
+        <div class="sparks" aria-hidden="true">
+          {Array.from({ length: 44 }, (_, i) => (
+            <i
+              style={`left:${(i * 37) % 100}%;bottom:${(i * 17) % 36}%;animation-delay:-${i * 0.37}s`}
+            />
+          ))}
+        </div>
+        <div class="seal">
+          <img src="/crossed-swords.png" class="gold" width="38" height="38" alt="" />
+        </div>
+      </section>
+      <section id="company">
+        <svg class="dusk" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <use href="#horizon" width="1600" height="900" />
+        </svg>
+        <div class="wrap split">
+          <div>
+            <p class="label">The company</p>
+            <h2>
+              Four captains.
+              <br />
+              One road home.
+            </h2>
+            <p>
+              Start with the Stragglers, the first of eight companies. Each fields four captains.
+              Win a campaign to unlock Custom Company and choose any four yourself.
+            </p>
+            <div class="picker" aria-label="Choose a captain">
+              {captains.map(({ name, art }) => (
+                <button aria-label={name}>
+                  <Image width={110} src={art} alt="" />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div class="roster" aria-live="polite">
+            {captains.map(({ name, art, skill, description }) => (
+              <article>
+                <div class="pennon">
+                  <img loading="lazy" src={`/pennon-${name}.png`} alt="" />
+                  <Image src={art} width={490} alt="" />
+                </div>
+                <div>
+                  <h3>{name}</h3>
+                  <p>
+                    <strong>{skill}.</strong> {description}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <Journey />
+      <section id="battle" class="band">
+        <div class="wrap">
+          <p class="label">Gameplay</p>
+          <h2>Read the battlefield</h2>
+          <div class="tabs">
+            {scenes.map((scene) => (
+              <button>{scene.title}</button>
+            ))}
+          </div>
+          <div class="gallery" aria-live="polite">
+            {scenes.map(async ({ image, alt, title, text }) => (
+              <article>
+                <a
+                  href={(await getImage({ src: image, format: "webp", quality: 92 })).src}
+                  aria-label={`View full screenshot of ${title}`}
+                >
+                  <Image
+                    src={image}
+                    widths={[480, 800, image.width]}
+                    sizes="(max-width:760px) 90vw, 87vw"
+                    alt={alt}
+                  />
+                  {image === wood && (
+                    <div class="markers" aria-hidden="true">
+                      <b>1</b>
+                      <b>2</b>
+                      <b>3</b>
+                    </div>
+                  )}
+                  <span aria-hidden="true">⤢</span>
+                </a>
+                <div>
+                  {image === wood ? (
+                    <div class="key">
+                      <span>
+                        <b>1</b> Dots show the route.
+                      </span>
+                      <span>
+                        <b>2</b> Arrows point to the target.
+                      </span>
+                      <span>
+                        <b>3</b> The Warden faces 15 damage.
+                      </span>
+                    </div>
+                  ) : (
+                    <h3>{title}</h3>
+                  )}
+                  <p>{text}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section class="wrap split forecast">
+        <div>
+          <p class="label">Attack forecast</p>
+          <h2>Pick your angle</h2>
+          <p>
+            No hit rolls. You know the exact result before you commit. Your Vanguard, Shieldbearer
+            and Pikeman can deal six damage up close. Your Archer needs more distance. The
+            Shieldbearer takes the counterattack first.
+          </p>
+          <p>Attack through half cover, or move two tiles to the open side?</p>
+          <div class="angles">
+            <button>Half cover</button>
+            <button>Open side</button>
+          </div>
+        </div>
+        <div class="duel">
+          <Board />
+          <div class="results" aria-live="polite">
+            {[false, true].map((open) => (
+              <article>
+                <div class="numbers">
+                  <span>
+                    <b>{open ? 6 : 4}</b> Damage dealt
+                  </span>
+                  <span>
+                    <b>{open ? 2 : 4}</b> Counterattack
+                  </span>
+                </div>
+                <p>
+                  {open
+                    ? "In the open, both Raiders fall. Only their captain can hit back."
+                    : "Half cover blocks two damage. One Raider survives to strike back alongside the captain."}
+                </p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section id="trials" class="band">
+        <svg class="dusk" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="none">
+          <use href="#horizon" width="1600" height="900" />
+        </svg>
+        <div class="embers" aria-hidden="true">
+          {Array.from({ length: 30 }, (_, i) => (
+            <i
+              style={`left:${(i * 43) % 100}%;bottom:${(i * 19) % 70}%;animation-delay:-${i * 0.47}s`}
+            />
+          ))}
+        </div>
+        <div class="wrap split">
+          <Image
+            src={march}
+            widths={[440, 880]}
+            sizes="(max-width:760px) 95vw, 44vw"
+            alt="The company marches by torchlight through the forest"
+          />
+          <div>
+            <p class="label">Daily & weekly trials</p>
+            <h2>
+              The same seed
+              <br />
+              for everyone
+            </h2>
+            <p>
+              Everyone faces the same enemies with the same company, map and rewards. Campaign
+              skills stay home.
+            </p>
+            <p>
+              <strong>Daily.</strong> Cross the Fen and the Pass to reach the Burnt Town. Only your
+              first attempt counts. Play again for practice.
+            </p>
+            <p>
+              <strong>Weekly.</strong> Press on through the Dead Wood to the Border Fortress. Try as
+              often as you like. Your best score counts.
+            </p>
+          </div>
+        </div>
+      </section>
+      <section id="ags">
+        <div class="wrap">
+          <p class="label">Behind the game</p>
+          <h2>How scores reach the board</h2>
+          <p class="lead">
+            AccelByte Gaming Services (AGS) checks trial scores against the battles you fought. The
+            campaign works offline and never signs you in.
+          </p>
+          <div class="service">
+            <ol>
+              <li>
+                <div class="badge">
+                  <img class="gold" src="/black-knight-helm.png" width="54" height="54" alt="" />
+                </div>
+                <h3>Open Trials</h3>
+                <p>
+                  Keep the suggested name or roll another. <strong>Identity</strong> signs you in
+                  silently with your device ID. There's no password to remember.
+                </p>
+              </li>
+              <li>
+                <div class="badge">
+                  <img class="gold" src="/clockwise-rotation.png" width="54" height="54" alt="" />
+                </div>
+                <h3>Play your run</h3>
+                <p>
+                  The game records your commands and the seed. When you finish, the game sends your
+                  replay to an <strong>Extend Service Extension</strong>. The server plays the whole
+                  run again. Every battle and the final score must match. Only this service can post
+                  a score.
+                </p>
+              </li>
+              <li>
+                <div class="badge">
+                  <img class="gold" src="/laurels.png" width="54" height="54" alt="" />
+                </div>
+                <h3>Find your rank</h3>
+                <p>
+                  <strong>Statistics</strong> keeps scores in daily and weekly cycles.{" "}
+                  <strong>Leaderboards</strong> shows your rank and the top 100 for each trial.
+                </p>
+              </li>
+            </ol>
+            <aside>
+              <Image src={marshal} width={290} alt="Marshal in the red colours of an echo" />
+              <div>
+                <p class="label">Echo of the weekly champion</p>
+                <h3>The champion returns</h3>
+                <p>
+                  <strong>Cloud Save</strong> keeps replays and the ranked daily attempt. While
+                  you're in Trials, the game can fetch last week's winning company from its replay.
+                  In your next campaign, the enemy can lead those same captains and soldiers against
+                  you in the Pass.
+                </p>
+              </div>
+            </aside>
+          </div>
+          <div class="extras">
+            {[
+              [
+                "User Generated Content",
+                "Save a battle as a puzzle to get a share code. A friend can enter it to start on the same round with the same squads, health and objective.",
+              ],
+              [
+                "Challenge",
+                "Challenge tracks three daily contracts. Complete one to earn a point of Renown for the campaign skill tree.",
+              ],
+              [
+                "Achievements",
+                "AGS keeps a copy of the achievements you unlock. One of the ten, Clean Sweep, asks you to defeat three enemy squads in one round.",
+              ],
+              [
+                "Game Telemetry",
+                "While you are signed in, the game sends battle results and recruitment choices to AGS. The developers use them to balance fights and soldier offers.",
+              ],
+            ].map(([title, copy], i) => (
+              <div class="entry">
+                <img
+                  class="gold"
+                  width="52"
+                  height="52"
+                  src={"/" + ["treasure-map", "target", "crown", "spyglass"][i] + ".png"}
+                  alt=""
+                />
+                <div>
+                  <h3>{title}</h3>
+                  <p>{copy}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <a class="brand" href="#top">
+          <img src="/campfire.png" alt="" class="gold" width="32" height="32" />
+          Stragglers
+        </a>
+        <p>PC · Private playtest from 4 January 2027</p>
+        <details>
+          <summary>Art & credits</summary>
+          <p>
+            Carved artwork, Carver type, camp ambience and gameplay captures from Stragglers. Sofia
+            Sans Semi Condensed © 2019 The Sofia Sans Project Authors,{" "}
+            <a href="/OFL.txt">SIL Open Font License 1.1</a>. KayKit terrain colours under CC0.
+          </p>
+          <p>
+            Ground markers use Lorc's <a href="https://game-icons.net/1x1/lorc/boots.html">boots</a>{" "}
+            and <a href="https://game-icons.net/1x1/lorc/wolf-trap.html">wolf trap</a> from
+            game-icons.net under{" "}
+            <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. The game removes
+            the background and colours the icons.
+          </p>
+        </details>
+      </div>
+    </footer>
+    <script>
+      for (const [controls, panels] of [
+        [".picker", ".roster"],
+        [".tabs", ".gallery"],
+        [".angles", ".results"],
+      ]) {
+        const group = document.querySelector(controls)!;
+        const buttons = group.querySelectorAll("button");
+        const items = document.querySelectorAll<HTMLElement>(panels + " article");
+        function select(index: number) {
+          if (controls === ".angles")
+            document.querySelector(".duel")!.classList.toggle("flank", index === 1);
+          buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+          items.forEach((item, i) => (item.hidden = i !== index));
+        }
+        buttons.forEach((button, i) => (button.onclick = () => select(i)));
+        select(0);
+        group.classList.add("ready");
+      }
+      const sound = document.querySelector<HTMLButtonElement>("#sound")!;
+      const audio = document.querySelector("audio")!;
+      if (audio.canPlayType("audio/ogg")) {
+        sound.hidden = false;
+        sound.onclick = async () => {
+          if (audio.paused) {
+            audio.volume = 0.45;
+            await audio.play();
+          } else audio.pause();
+          sound.setAttribute("aria-pressed", String(!audio.paused));
+          sound.querySelector("span")!.textContent = audio.paused ? "Sound off" : "Sound on";
+        };
+      }
+    </script>
+  </body>
+</html>

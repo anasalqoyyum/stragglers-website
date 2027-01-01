@@ -1,0 +1,1 @@
+{ "ignorePatterns": ["dist/**", ".astro/**", "pnpm-lock.yaml"], "printWidth": 100 }

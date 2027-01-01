@@ -1,0 +1,91 @@
+---
+let seed = 19;
+function random() {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+}
+const layers = ["#59394d", "#30243e", "#18162c", "#0c0c1a"];
+---
+
+<svg id="horizon" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#100f26" />
+      <stop offset=".29" stop-color="#383361" />
+      <stop offset=".49" stop-color="#a95870" />
+      <stop offset=".65" stop-color="#ffad51" />
+      <stop offset="1" stop-color="#342136" />
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fff4a3" />
+      <stop offset=".36" stop-color="#ffae41" stop-opacity=".75" />
+      <stop offset="1" stop-color="#ff7641" stop-opacity="0" />
+    </radialGradient>
+    <path
+      id="pine"
+      d="M0 0l-9 30 5-2-12 24 8-3-15 27 13-4-18 27 25-6v14h6V93l23 6-16-27 12 5L8 48l9 5L4 27l6 4Z"
+    />
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V900H0Z" />
+  {Array.from({ length: 185 }, () => (
+    <circle
+      cx={random() * 1600}
+      cy={random() * 420}
+      r={random() * 1.55}
+      opacity={random()}
+      fill="#ffeabb"
+    />
+  ))}
+  <ellipse cx="1130" cy="540" rx="640" ry="420" fill="url(#sun)" />
+  {Array.from({ length: 24 }, () => (
+    <path
+      transform={`translate(${random() * 1600} ${275 + random() * 225}) scale(${random() * 1.7} ${random()})`}
+      fill="#ffd2ab"
+      opacity=".13"
+      d="M0 0l70-6 26-8 47 5 88 5 50 4Z"
+    />
+  ))}
+  <path
+    fill="#67415b"
+    d="M0 230L460 510 590 420 720 478 869 361 1010 525 1190 552 1450 335 1490 368 1600 239V900H0Z"
+  />
+  <path
+    fill="#eba182"
+    opacity=".52"
+    d="M869 361l-47 92 47-31 50 30-13-24 104 97zM1450 335l-35 73 35-18 40 35z"
+  />
+  {layers.map((color, i) => {
+    const y = (x: number) =>
+      600 +
+      i * 87 -
+      Math.pow(Math.abs(x - 1100) / 680, 1.65) * (156 - i * 18) +
+      Math.sin(x / 88 + i) * 31;
+    const trees = Array.from({ length: 94 - i * 17 }, (_, j) => {
+      const x = ((j + random()) * 1650) / (94 - i * 17);
+      const size = (0.2 + random() * 0.65) * (i + 1) * (0.45 + Math.abs(x - 1080) / 950);
+      return { x, size };
+    });
+    return (
+      <g fill={color}>
+        <path
+          d={
+            "M-30 900 " +
+            Array.from({ length: 58 }, (_, k) => `L${k * 30 - 30} ${y(k * 30 - 30)}`).join(" ") +
+            "V900Z"
+          }
+        />
+        {trees.map(({ x, size }) => (
+          <use href="#pine" transform={`translate(${x} ${y(x) - size * 88}) scale(${size})`} />
+        ))}
+      </g>
+    );
+  })}
+</svg>
+<style>
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+</style>

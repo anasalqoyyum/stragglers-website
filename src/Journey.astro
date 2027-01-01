@@ -1,0 +1,273 @@
+---
+import { Image } from "astro:assets";
+const art = import.meta.glob<{ default: ImageMetadata }>("./art/regions/*.png", { eager: true });
+const picture = (file: string) => art[`./art/regions/${file}.png`].default;
+const regions = [
+  [
+    "Fen",
+    "The Fen",
+    "Toll-Keeper",
+    "#206458",
+    "Rising water",
+    "Leave marked tiles before the water rises. A flood deals three damage and cuts off the tile for good.",
+    "The Toll-Keeper drops a whole column of the bridge each round. Watch where he marks it.",
+  ],
+  [
+    "Pass",
+    "The Pass",
+    "Horn Warden",
+    "#44688f",
+    "Ice and cliffs",
+    "Hit a squad on ice at close range to send it sliding. Push it over a cliff for six damage and it can't strike back.",
+    "The Horn Warden marks a row for an avalanche. Get clear before it sweeps you towards the cliff.",
+  ],
+  [
+    "Town",
+    "The Burnt Town",
+    "Lamplighter",
+    "#a63719",
+    "Spreading fire",
+    "Flames spread across wooden tiles. Run through them unharmed, but end the round in fire and your squad takes two damage.",
+    "The Lamplighter pours oil on a captain each round. A single spark sets the whole patch alight.",
+  ],
+  [
+    "Wood",
+    "The Dead Wood",
+    "Sexton",
+    "#513469",
+    "Restless graves",
+    "Stand on a grave to keep it quiet. Leave it open when the dead rise and a squad of skeletons joins the fight.",
+    "The Sexton rings his bell to raise the oldest fresh grave early. Defeat him to silence every grave.",
+  ],
+  [
+    "Fortress",
+    "The Border Fortress",
+    "Pale Marshal",
+    "#6f4254",
+    "Gates and ballistas",
+    "A gate blocks your way, but it also stops ballista bolts. Break it down and the siege engines have a clear shot.",
+    "The Pale Marshal keeps the ballistas armed and turns the last captain skill you used against you.",
+  ],
+];
+---
+
+<section id="journey">
+  <div class="wrap prologue">
+    <p class="label">The campaign</p>
+    <h2>Five regions to cross</h2>
+    <p>
+      Every fork in the road is visible. Take a detour to camp, or risk another fight for coin and
+      recruits. A boss guards the way out of each region.
+    </p>
+    <div class="route">
+      {regions.map(([id, title]) => (
+        <a href={"#" + id}>{title}</a>
+      ))}
+    </div>
+  </div>
+  {regions.map(([id, title, boss, color, danger, rule, attack], i) => (
+    <div class="land" id={id} style={`--tone:${color}`}>
+      <Image
+        class="map"
+        src={picture(id)}
+        widths={[700, 1100, 1440]}
+        sizes="100vw"
+        alt=""
+        loading="lazy"
+      />
+      <div class="wrap landscape">
+        <div class="story">
+          <div class="ribbon">
+            <Image src={picture("ribbon-" + id.toLowerCase())} width={310} alt="" /> Region {i + 1}
+          </div>
+          <h3>{title}</h3>
+          <p>
+            <strong>{danger}.</strong> {rule}
+          </p>
+        </div>
+        <div class="boss">
+          <Image src={picture(boss.replace(/[- ]/g, ""))} width={410} alt="" />
+          <h4>{boss}</h4>
+          <p>{attack}</p>
+        </div>
+      </div>
+    </div>
+  ))}
+</section>
+<style>
+  .prologue {
+    text-align: center;
+    padding-block: 80px 54px;
+  }
+  .prologue p {
+    max-width: 34em;
+    margin-inline: auto;
+    justify-content: center;
+  }
+  .route {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin-top: 36px;
+    font-size: 0.9em;
+  }
+  .route a:before {
+    content: "◆";
+    font-size: 0.66em;
+    margin-right: 10px;
+  }
+  .land {
+    isolation: isolate;
+    position: relative;
+    overflow: hidden;
+    background: var(--tone);
+    border-block: 1px solid #dfb77569;
+  }
+  .map,
+  .land:after {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .map {
+    opacity: 0.84;
+    transform: perspective(1300px) rotateX(24deg) scale(1.24);
+  }
+  .land:after {
+    content: "";
+    background:
+      linear-gradient(
+        90deg,
+        #090b19fa 0%,
+        #090b19d9 31%,
+        #090b19a8 43%,
+        transparent 57%,
+        #090b1977 77%,
+        #090b19cc
+      ),
+      linear-gradient(
+        0deg,
+        #080714ee,
+        transparent 42%,
+        color-mix(in srgb, var(--tone), transparent 50%)
+      );
+  }
+  .landscape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: clamp(530px, 44vw, 740px);
+    padding-block: 50px;
+    text-shadow: 0 2px 6px #070714;
+  }
+  .story {
+    width: 42%;
+  }
+  .ribbon {
+    isolation: isolate;
+    width: 158px;
+    height: 44px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: white;
+    margin-bottom: 20px;
+  }
+  .ribbon img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  h3 {
+    font-size: clamp(44px, 4.6vw, 78px);
+  }
+  .boss {
+    width: 32%;
+    text-align: center;
+    position: relative;
+  }
+  .boss:before {
+    content: "";
+    position: absolute;
+    inset: -15% -30%;
+    background: radial-gradient(ellipse, var(--tone), #08081796 45%, transparent 70%);
+    z-index: -1;
+  }
+  .boss img {
+    height: clamp(245px, 21vw, 355px);
+    width: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 16px 12px #080615ab);
+  }
+  h4 {
+    font: clamp(26px, 2.3vw, 40px) Carver;
+    color: var(--gold);
+    margin: 10px 0;
+  }
+  .boss p {
+    font-size: 0.91em;
+    margin: 0;
+    color: white;
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
+    @supports (animation-timeline: view()) {
+      .map {
+        animation: travel linear both;
+        animation-timeline: view();
+      }
+      @keyframes travel {
+        from {
+          translate: 0 -9%;
+        }
+        to {
+          translate: 0 9%;
+        }
+      }
+    }
+  }
+  @media (max-width: 760px) {
+    .landscape {
+      display: block;
+      padding-block: 36px;
+    }
+    .land:after {
+      background: linear-gradient(#090917f5, #090917c9 32%, transparent 52%, #090917ef 82%);
+    }
+    .story,
+    .boss {
+      width: 100%;
+    }
+    .story p {
+      margin-top: 12px;
+    }
+    .boss {
+      margin-top: 32px;
+    }
+    .boss img {
+      height: 205px;
+    }
+    .boss:before {
+      inset: 0 -25%;
+    }
+    .ribbon {
+      width: 125px;
+      height: 36px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    h3 {
+      font-size: 39px;
+    }
+    .route {
+      gap: 10px 18px;
+    }
+  }
+</style>
